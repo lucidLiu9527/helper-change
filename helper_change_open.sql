@@ -100,7 +100,6 @@ CREATE TABLE `admin_user`  (
 -- ----------------------------
 -- Records of admin_user
 -- ----------------------------
-INSERT INTO `admin_user` VALUES (1, 'admin', '$2a$10$KNDC6Yx/q0DkKDwxeYi8iOBNXpODs46AJ5cjF5as7SU18HOAAUSo6', '2026-06-15 15:20:02', '2026-06-15 15:20:02');
 
 -- ----------------------------
 -- Table structure for ai_model

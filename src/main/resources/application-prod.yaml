@@ -4,6 +4,8 @@ helper:
   admin:
     username: ${ADMIN_USERNAME}
     password: ${ADMIN_PASSWORD}
+    # 生产环境禁止默认弱口令启动
+    allow-default-password: false
   jwt:
     secret: ${JWT_SECRET}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}

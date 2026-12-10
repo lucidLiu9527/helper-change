@@ -31,10 +31,11 @@
 
 ```bash
 mvn -DskipTests package
+cp .env.example .env      # 必填：设置管理员口令与密钥（compose 中这些配置项不可为空）
 docker compose up -d --build
 ```
 
-首次启动自动创建数据库 `helper-change-open` 并导入种子数据（表结构 + 默认管理员 + 演示文档）。构建产物托管在 http://localhost:8080/helper/。
+首次启动自动创建数据库 `helper-change-open` 并导入种子数据（表结构 + 演示文档）；管理员账号按 `.env` 中的 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 在首次启动时创建。构建产物托管在 http://localhost:8080/helper/。
 
 ### 本地开发
 
@@ -55,7 +56,7 @@ npm run dev:manager
 npm run dev:docs
 ```
 
-访问 http://localhost:3000 登录管理后台，默认账号 `admin` / `admin123`（见 `.env.example`，生产环境务必修改）。
+访问 http://localhost:3000 登录管理后台。管理员账号按 `.env` 中的 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 在首次启动时创建（本地开发默认 `admin` / `admin123`，生产环境务必修改；生产 profile 下使用默认弱口令将拒绝启动）。
 
 > 文档站可以脱离后端独立启动：同步脚本检测到后端不可用时自动跳过，侧边栏回退为扫描本地 `docs/guide/` 目录。
 
