@@ -1,0 +1,66 @@
+[
+  {
+    "text": "协议",
+    "code": "legal",
+    "items": [
+      {
+        "text": "服务条款",
+        "link": "/footer/legal/terms-of-service"
+      },
+      {
+        "text": "隐私政策",
+        "link": "/footer/legal/privacy-policy"
+      }
+    ]
+  },
+  {
+    "text": "文档",
+    "code": "docs",
+    "items": [
+      {
+        "text": "快速上手",
+        "link": "/footer/docs/quickStart"
+      }
+    ]
+  },
+  {
+    "text": "关于",
+    "code": "about",
+    "items": [
+      {
+        "text": "关于我们",
+        "link": "/footer/about/about"
+      }
+    ]
+  },
+  {
+    "text": "资源",
+    "code": "resources",
+    "items": [
+      {
+        "text": "外部资源",
+        "link": "/footer/resources/resource"
+      }
+    ]
+  },
+  {
+    "text": "相关产品",
+    "code": "products",
+    "items": [
+      {
+        "text": "其他产品",
+        "link": "/footer/products/product"
+      }
+    ]
+  },
+  {
+    "text": "帮助",
+    "code": "help",
+    "items": [
+      {
+        "text": "更多帮助",
+        "link": "/footer/help/moreHelp"
+      }
+    ]
+  }
+]

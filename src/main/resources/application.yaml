@@ -1,0 +1,62 @@
+spring:
+  web:
+    resources:
+      add-mappings: false
+  application:
+    name: helper-change
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/helper-change-open?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+server:
+  port: ${SERVER_PORT:8080}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+mybatis-flex:
+  configuration:
+    map-underscore-to-camel-case: true
+
+helper:
+  docs:
+    path: ${HELPER_DOCS_PATH:helper/docs/guide}
+  project:
+    path: ${HELPER_PROJECT_PATH:helper}
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD:admin123}
+  jwt:
+    secret: ${JWT_SECRET:helper-change-dev-jwt-secret-change-in-production}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  cookie:
+    name: helper_auth
+    secure: ${COOKIE_SECURE:false}
+    same-site: ${COOKIE_SAME_SITE:Lax}
+    path: /
+  cors:
+    allowed-origins: ${HELPER_CORS_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
+  ai:
+    encryption-key: ${HELPER_AI_ENCRYPTION_KEY:helper-change-dev-encrypt-key-change-me}
+    allowed-hosts:
+      - api.deepseek.com
+      - open.bigmodel.cn
+      - api.moonshot.cn
+      - api.openai.com
+      - openrouter.ai
+  build:
+    timeout-seconds: ${BUILD_TIMEOUT_SECONDS:600}
+  upload:
+    allowed-extensions: png,jpg,jpeg,gif,webp,svg,mp4,webm,pdf

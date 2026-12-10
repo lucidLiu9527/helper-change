@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/helper-change-open?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+
+helper:
+  admin:
+    username: admin
+    password: admin123
+  jwt:
+    secret: test-jwt-secret-for-unit-tests-only
+    expiration-ms: 3600000
+  cookie:
+    secure: false
+  ai:
+    encryption-key: test-encryption-key-for-unit-tests

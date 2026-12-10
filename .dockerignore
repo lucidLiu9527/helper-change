@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+.claude
+.codex
+.agents
+.opencode
+**/node_modules/
+helper/docs/.vitepress/cache/
+helper/docs/.vitepress/dist/
+helper-manager/dist/
+target/**
+!target/*.jar
+项目介绍-*.md

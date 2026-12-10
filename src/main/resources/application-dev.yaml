@@ -1,0 +1,6 @@
+# 本地开发配置（勿用于生产）
+# 生产环境请设置 SPRING_PROFILES_ACTIVE=prod 并配置 .env
+
+helper:
+  admin:
+    password: ${ADMIN_PASSWORD:admin123}

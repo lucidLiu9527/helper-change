@@ -1,0 +1,14 @@
+# 生产环境：必须通过环境变量注入凭据，勿使用默认值
+
+helper:
+  admin:
+    username: ${ADMIN_USERNAME}
+    password: ${ADMIN_PASSWORD}
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  cookie:
+    secure: true
+    same-site: Lax
+  cors:
+    allowed-origins: ${HELPER_CORS_ORIGINS}

@@ -1,0 +1,13 @@
+{
+  "name": "helper-change",
+  "private": true,
+  "scripts": {
+    "dev:backend": "mvn spring-boot:run",
+    "dev:manager": "pnpm --dir helper-manager dev",
+    "dev:docs": "pnpm --dir helper docs:dev",
+    "build:backend": "mvn -DskipTests package",
+    "build:manager": "pnpm --dir helper-manager build",
+    "build:docs": "pnpm --dir helper docs:build",
+    "test:backend": "mvn test"
+  }
+}
