@@ -59,4 +59,4 @@ helper:
   build:
     timeout-seconds: ${BUILD_TIMEOUT_SECONDS:600}
   upload:
-    allowed-extensions: png,jpg,jpeg,gif,webp,svg,mp4,webm,pdf
+    allowed-extensions: png,jpg,jpeg,gif,webp,mp4,webm,pdf
