@@ -47,10 +47,12 @@ export default defineConfig(({ mode }) => {
                 priority: 5,
               },
               {
+                // milkdown/prosemirror 是重类继承的循环依赖图：
+                // maxSize 再拆分会把基类与子类分进不同 chunk，导致运行时
+                // "Class extends value undefined"，因此本组禁止 maxSize
                 name: 'editor-runtime',
-                test: /node_modules[\\/](@milkdown|prosemirror)[\\/]/,
+                test: /node_modules[\\/][^\\/]*(milkdown|prosemirror)/,
                 priority: 4,
-                maxSize: 450_000,
               },
               {
                 name: 'markdown-runtime',
@@ -58,10 +60,10 @@ export default defineConfig(({ mode }) => {
                 priority: 4,
               },
               {
+                // three.js 同为重类继承库，禁止 maxSize 拆分（与 editor-runtime 同理）
                 name: 'preview-runtime',
-                test: /node_modules[\\/](vue3-sfc-loader|gsap|three)[\\/]/,
+                test: /node_modules[\\/][^\\/]*(vue3-sfc-loader|gsap|three)/,
                 priority: 4,
-                maxSize: 450_000,
               },
               {
                 name: 'ui-runtime',
