@@ -1,8 +1,10 @@
 package com.lhs.helperchange.controller;
 
+import com.lhs.helperchange.config.BuildTriggerGuard;
 import com.lhs.helperchange.service.BuildService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -24,10 +26,12 @@ import java.util.zip.ZipOutputStream;
 public class BuildController {
 
     private final BuildService buildService;
+    private final BuildTriggerGuard buildTriggerGuard;
 
     @Operation(summary = "构建站点（SSE推送进度）")
     @GetMapping(value = "/api/build/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter buildEvents() {
+    public SseEmitter buildEvents(HttpServletRequest request) {
+        buildTriggerGuard.assertSameOrigin(request);
         return buildService.startBuild();
     }
 
