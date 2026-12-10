@@ -8,6 +8,7 @@ import com.lhs.helperchange.exception.BusinessException;
 import com.lhs.helperchange.mapper.DocumentAssetMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.lhs.helperchange.util.FileUploadValidator;
+import com.lhs.helperchange.util.PathSafety;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
@@ -97,22 +99,38 @@ public class DocumentAssetService {
         String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "file";
         String ext = "";
         int dotIdx = originalName.lastIndexOf('.');
-        if (dotIdx > 0) ext = originalName.substring(dotIdx);
+        if (dotIdx > 0) ext = originalName.substring(dotIdx).toLowerCase();
 
+        String baseName;
         if (fileName == null || fileName.isBlank()) {
-            fileName = System.currentTimeMillis() + ext;
+            baseName = String.valueOf(System.currentTimeMillis());
         } else {
-            fileName = fileName + ext;
+            try {
+                baseName = Paths.get(fileName).getFileName().toString();
+            } catch (InvalidPathException e) {
+                baseName = String.valueOf(System.currentTimeMillis());
+            }
+            baseName = baseName.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+            if (baseName.isBlank() || ".".equals(baseName) || "..".equals(baseName)) {
+                baseName = String.valueOf(System.currentTimeMillis());
+            }
+            if (!ext.isEmpty() && baseName.toLowerCase().endsWith(ext.toLowerCase())) {
+                baseName = baseName.substring(0, baseName.length() - ext.length());
+            }
+            if (baseName.length() > 100) {
+                baseName = baseName.substring(0, 100);
+            }
         }
+        String targetName = baseName + ext;
 
         Path dirPath = Paths.get(docsBasePath).toAbsolutePath().getParent()
                 .resolve("public/image/" + categoryCode);
         try {
             Files.createDirectories(dirPath);
-            Path filePath = dirPath.resolve(fileName);
+            Path filePath = PathSafety.safeResolve(dirPath, targetName);
             file.transferTo(filePath);
 
-            String url = "/image/" + categoryCode + "/" + fileName;
+            String url = "/image/" + categoryCode + "/" + targetName;
             String mimeType = file.getContentType() != null ? file.getContentType() : "application/octet-stream";
             String assetType = mimeType.startsWith("image/") ? "IMAGE" : "FILE";
 
@@ -158,9 +176,9 @@ public class DocumentAssetService {
             Path publicRoot = Paths.get(docsBasePath).toAbsolutePath().getParent().resolve("public");
             String relativePath = asset.getUrl();
             if (relativePath.startsWith("/")) relativePath = relativePath.substring(1);
-            Path filePath = publicRoot.resolve(relativePath);
+            Path filePath = PathSafety.safeResolve(publicRoot, relativePath);
             Files.deleteIfExists(filePath);
-        } catch (IOException e) {
+        } catch (IOException | BusinessException e) {
             log.warn("删除资源文件失败: url={}", asset.getUrl(), e);
         }
     }

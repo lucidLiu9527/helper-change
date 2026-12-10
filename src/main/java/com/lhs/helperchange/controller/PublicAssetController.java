@@ -2,6 +2,7 @@ package com.lhs.helperchange.controller;
 
 import com.lhs.helperchange.common.result.Result;
 import com.lhs.helperchange.util.FileUploadValidator;
+import com.lhs.helperchange.util.PathSafety;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
@@ -71,18 +73,23 @@ public class PublicAssetController {
         fileUploadValidator.validate(file);
 
         String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "file";
-        // Sanitize filename
-        originalName = originalName.replace("..", "").replace("/", "").replace("\\", "");
-        if (originalName.isBlank()) originalName = "file";
+        try {
+            originalName = Paths.get(originalName).getFileName().toString();
+        } catch (InvalidPathException e) {
+            originalName = "file";
+        }
+        originalName = originalName.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+        if (originalName.isBlank() || ".".equals(originalName) || "..".equals(originalName)) {
+            originalName = "file";
+        }
 
         try {
             Path targetDir = getPublicDir();
             if (subDir != null && !subDir.isBlank()) {
-                String safeSubDir = subDir.replace("..", "").replace("\\", "/");
-                targetDir = targetDir.resolve(safeSubDir);
+                targetDir = PathSafety.safeResolve(getPublicDir(), subDir.replace('\\', '/'));
             }
             Files.createDirectories(targetDir);
-            Path filePath = targetDir.resolve(originalName);
+            Path filePath = PathSafety.safeResolve(targetDir, originalName);
             Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
             String relativePath = getPublicDir().relativize(filePath).toString().replace('\\', '/');
