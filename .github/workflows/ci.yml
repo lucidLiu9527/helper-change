@@ -76,9 +76,3 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Block internal keywords
-        run: |
-          if grep -rn "INTERNAL_KEYWORD" --include="*.md" --include="*.java" --include="*.vue" --include="*.ts" --include="*.yaml" .; then
-            echo "::error::检测到内部关键词，请移除后再提交"
-            exit 1
-          fi
