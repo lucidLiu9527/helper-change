@@ -21,6 +21,8 @@ public class LoginAttemptService {
 
     private static final int MAX_FAILS = 5;
     private static final Duration WINDOW = Duration.ofMinutes(15);
+    /** key 数量上限，防止随机用户名刷登录造成慢速内存增长 */
+    private static final int MAX_KEYS = 10_000;
 
     private final Map<String, Deque<Instant>> fails = new ConcurrentHashMap<>();
 
@@ -43,6 +45,10 @@ public class LoginAttemptService {
 
     public void recordFailure(String key) {
         fails.computeIfAbsent(key, k -> new ConcurrentLinkedDeque<>()).addLast(Instant.now());
+        if (fails.size() > MAX_KEYS) {
+            int overflow = fails.size() - MAX_KEYS;
+            fails.keySet().stream().limit(overflow).forEach(fails::remove);
+        }
     }
 
     public void clear(String key) {
