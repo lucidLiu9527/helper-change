@@ -43,6 +43,12 @@ public class SitePreviewController {
     }
 
     private ResponseEntity<Resource> serveRelative(String relative) {
+        // 预览服务由管理端显式开关，关闭时不对外暴露构建产物
+        if (!buildService.isPreviewEnabled()) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE)
+                    .header(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_PLAIN_VALUE)
+                    .build();
+        }
         Path dist = buildService.getLastBuildDist();
         if (dist == null || !Files.isDirectory(dist)) {
             return ResponseEntity.notFound().build();

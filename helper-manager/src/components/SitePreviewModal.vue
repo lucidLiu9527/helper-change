@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useSitePreview } from '@/composables/useSitePreview'
-import { X, ExternalLink } from 'lucide-vue-next'
+import { X, ExternalLink, Power } from 'lucide-vue-next'
 
-const { state, startPreview, cancelPreview, openResult } = useSitePreview()
+const { state, startPreview, cancelPreview, openResult, setPreviewEnabled } = useSitePreview()
 </script>
 
 <template>
@@ -58,10 +58,36 @@ const { state, startPreview, cancelPreview, openResult } = useSitePreview()
 
       <div v-else>
         <p class="text-xs text-text-muted mb-4 break-all font-mono bg-surface-alt border border-border rounded-md px-3 py-2">{{ state.url }}</p>
-        <div class="flex justify-end">
+
+        <!-- 预览服务开关：关闭后 /helper/** 不可访问，降低运行负担 -->
+        <div class="flex items-center justify-between mb-4 px-3 py-2 border border-border rounded-md">
+          <div class="flex items-center gap-2 text-sm">
+            <Power :size="14" :class="state.enabled ? 'text-primary' : 'text-text-muted'" />
+            <span>预览服务</span>
+            <span class="text-xs px-1.5 py-0.5 rounded"
+              :class="state.enabled ? 'bg-primary-bg text-primary' : 'bg-surface-alt text-text-muted'">
+              {{ state.enabled ? '已开启' : '已关闭' }}
+            </span>
+          </div>
+          <button
+            @click="setPreviewEnabled(!state.enabled)"
+            class="text-xs px-2.5 py-1 border border-border rounded-md hover:bg-surface-alt cursor-pointer transition-colors"
+          >
+            {{ state.enabled ? '关闭服务' : '开启服务' }}
+          </button>
+        </div>
+
+        <div class="flex justify-end gap-3">
+          <button
+            @click="state.open = false"
+            class="px-4 py-1.5 text-sm text-text-muted border border-border rounded-md hover:bg-surface-alt cursor-pointer transition-colors"
+          >
+            关闭弹窗
+          </button>
           <button
             @click="openResult"
-            class="flex items-center gap-1.5 px-4 py-1.5 text-sm text-white bg-primary hover:bg-primary-dark rounded-md cursor-pointer font-medium"
+            :disabled="!state.enabled"
+            class="flex items-center gap-1.5 px-4 py-1.5 text-sm text-white bg-primary hover:bg-primary-dark rounded-md cursor-pointer font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ExternalLink :size="15" />
             打开站点

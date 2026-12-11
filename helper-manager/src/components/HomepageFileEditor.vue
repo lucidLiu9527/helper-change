@@ -52,6 +52,8 @@ const aiFileTargets = computed<AiFileTarget[]>(() =>
 )
 
 async function handlePreview() {
+  // 预览前先落库，避免未保存的编辑在预览中不可见
+  if (!saved.value) await doSave()
   await startPreview('/')
 }
 

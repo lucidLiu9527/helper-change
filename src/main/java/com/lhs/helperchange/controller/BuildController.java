@@ -65,6 +65,22 @@ public class BuildController {
                 .body(body);
     }
 
+    @Operation(summary = "查询预览服务状态")
+    @GetMapping("/api/preview/status")
+    public com.lhs.helperchange.common.result.Result<java.util.Map<String, Boolean>> previewStatus() {
+        return com.lhs.helperchange.common.result.Result.ok(
+                java.util.Map.of("enabled", buildService.isPreviewEnabled()));
+    }
+
+    @Operation(summary = "开启或关闭预览服务")
+    @org.springframework.web.bind.annotation.PostMapping("/api/preview/status")
+    public com.lhs.helperchange.common.result.Result<java.util.Map<String, Boolean>> setPreviewStatus(
+            @org.springframework.web.bind.annotation.RequestBody java.util.Map<String, Boolean> body) {
+        buildService.setPreviewEnabled(Boolean.TRUE.equals(body.get("enabled")));
+        return com.lhs.helperchange.common.result.Result.ok(
+                java.util.Map.of("enabled", buildService.isPreviewEnabled()));
+    }
+
     @Operation(summary = "最近一次预览构建信息")
     @GetMapping("/api/build/preview")
     public ResponseEntity<?> previewInfo() {

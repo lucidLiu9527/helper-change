@@ -46,6 +46,16 @@ public class BuildService {
     private volatile Path lastBuildDist = null;
     private volatile Long previewVersion = null;
     private final AtomicBoolean building = new AtomicBoolean(false);
+    /** 预览服务开关：关闭时 /helper/** 不再对外提供构建产物 */
+    private final AtomicBoolean previewEnabled = new AtomicBoolean(false);
+
+    public boolean isPreviewEnabled() {
+        return previewEnabled.get();
+    }
+
+    public void setPreviewEnabled(boolean enabled) {
+        previewEnabled.set(enabled);
+    }
 
     public boolean isBuilding() {
         return building.get();

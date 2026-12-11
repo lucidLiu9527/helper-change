@@ -103,6 +103,8 @@ async function doPublish() {
 }
 
 async function openCurrentDocSitePreview() {
+  // 预览前先落库，避免未保存的编辑在预览中不可见
+  if (!saved.value) await doSave()
   // 预览始终打开站点首页，由用户在站点内继续导航
   await startPreview('/')
 }

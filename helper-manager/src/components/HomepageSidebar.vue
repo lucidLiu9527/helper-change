@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import { useHomepageStore } from '@/stores/homepage'
 import { Plus, FileCode, FileText, ChevronDown, ChevronRight, Palette, File, Settings, Loader, Package, History } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
@@ -110,6 +110,35 @@ const DOC_CATEGORIES = [
   { code: 'help', name: '帮助' },
   { code: 'legal', name: '协议' },
 ]
+
+// 首屏文档按 filePath 的分类目录（footer/<code>/）分组展示
+const docGroups = computed(() => {
+  const map = new Map<string, { code: string; name: string; items: any[] }>()
+  for (const doc of store.documents) {
+    const fp = String(doc.filePath || '').replace(/\\/g, '/')
+    const m = fp.match(/^footer\/([^/]+)\//)
+    const code = m && m[1] ? m[1] : 'misc'
+    if (!map.has(code)) {
+      const cat = DOC_CATEGORIES.find(c => c.code === code)
+      map.set(code, { code, name: cat ? cat.name : '未分类', items: [] })
+    }
+    map.get(code)!.items.push(doc)
+  }
+  const order = DOC_CATEGORIES.map(c => c.code)
+  return [...map.values()].sort((a, b) => {
+    const ai = order.indexOf(a.code)
+    const bi = order.indexOf(b.code)
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi)
+  })
+})
+
+const groupExpanded = ref<Record<string, boolean>>({})
+function isGroupExpanded(code: string) {
+  return groupExpanded.value[code] !== false
+}
+function toggleGroup(code: string) {
+  groupExpanded.value[code] = !isGroupExpanded(code)
+}
 
 async function handleCreateDoc(data: { slug: string; title: string; category?: string }) {
   const category = data.category || 'docs'
@@ -324,19 +353,35 @@ async function downloadZip() {
         </div>
 
         <div v-if="expanded.docs" id="homepage-documents">
-          <button
-            v-for="doc in store.documents"
-            :key="doc.id"
-            type="button"
-            class="sidebar-doc-item"
-            :class="{ active: store.currentDoc?.id === doc.id }"
-            :aria-pressed="store.currentDoc?.id === doc.id"
-            @click="selectDoc(doc)"
-            @contextmenu.prevent="handleDeleteDoc(doc)"
-          >
-            <File :size="14" class="shrink-0 opacity-70" />
-            <span class="flex-1 truncate">{{ doc.title }}</span>
-          </button>
+          <div v-for="group in docGroups" :key="group.code">
+            <button
+              type="button"
+              class="sidebar-cat-item"
+              :aria-expanded="isGroupExpanded(group.code)"
+              :aria-controls="'homepage-docs-' + group.code"
+              @click="toggleGroup(group.code)"
+            >
+              <ChevronRight :size="14" v-if="!isGroupExpanded(group.code)" />
+              <ChevronDown :size="14" v-else />
+              <span class="flex-1 truncate font-medium">{{ group.name }}</span>
+              <span class="text-[10px] text-text-faint">{{ group.items.length }}</span>
+            </button>
+            <div v-if="isGroupExpanded(group.code)" :id="'homepage-docs-' + group.code">
+              <button
+                v-for="doc in group.items"
+                :key="doc.id"
+                type="button"
+                class="sidebar-doc-item"
+                :class="{ active: store.currentDoc?.id === doc.id }"
+                :aria-pressed="store.currentDoc?.id === doc.id"
+                @click="selectDoc(doc)"
+                @contextmenu.prevent="handleDeleteDoc(doc)"
+              >
+                <File :size="14" class="shrink-0 opacity-70" />
+                <span class="flex-1 truncate">{{ doc.title }}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

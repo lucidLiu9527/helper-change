@@ -111,6 +111,8 @@ type PreviewState = {
   url: string
   error: string
   path: string
+  /** 后端预览服务开关状态：关闭后 /helper/** 返回 503 */
+  enabled: boolean
 }
 
 const state = reactive<PreviewState>({
@@ -121,7 +123,36 @@ const state = reactive<PreviewState>({
   url: '',
   error: '',
   path: '/',
+  enabled: false,
 })
+
+/** 查询/切换后端预览服务开关 */
+export async function fetchPreviewEnabled(): Promise<boolean> {
+  try {
+    const res = await fetch(`${getApiBase()}/preview/status`, { credentials: 'include' })
+    const json = await res.json()
+    state.enabled = Boolean(json?.data?.enabled)
+  } catch {
+    // 网络异常时保持当前状态
+  }
+  return state.enabled
+}
+
+export async function setPreviewEnabled(enabled: boolean): Promise<boolean> {
+  try {
+    const res = await fetch(`${getApiBase()}/preview/status`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled }),
+    })
+    const json = await res.json()
+    state.enabled = Boolean(json?.data?.enabled)
+    return state.enabled
+  } catch {
+    return state.enabled
+  }
+}
 
 let activeEs: EventSource | null = null
 
@@ -129,7 +160,7 @@ let activeEs: EventSource | null = null
  * 触发站点构建并在弹窗内展示进度，完成后由用户手动打开预览。
  * 构建期间不打开新窗口，避免重复预览窗口堆积。
  */
-export function startPreview(path = '/'): void {
+export async function startPreview(path = '/'): Promise<void> {
   if (state.building) return
   state.open = true
   state.building = true
@@ -138,6 +169,9 @@ export function startPreview(path = '/'): void {
   state.url = ''
   state.error = ''
   state.path = path
+
+  // 先启用预览服务，保证构建完成后页面可访问
+  await setPreviewEnabled(true)
 
   runSiteBuild({
     onProgress: (progress, message) => {
@@ -169,5 +203,5 @@ export function openResult(): void {
 }
 
 export function useSitePreview() {
-  return { state, startPreview, cancelPreview, openResult }
+  return { state, startPreview, cancelPreview, openResult, fetchPreviewEnabled, setPreviewEnabled }
 }
