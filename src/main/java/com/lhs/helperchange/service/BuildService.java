@@ -49,6 +49,9 @@ public class BuildService {
     /** 预览服务开关：关闭时 /helper/** 不再对外提供构建产物 */
     private final AtomicBoolean previewEnabled = new AtomicBoolean(false);
 
+    /** 单次构建最多转发的日志行数，防止异常输出无限占用内存 */
+    private static final int MAX_LOG_LINES = 5000;
+
     public boolean isPreviewEnabled() {
         return previewEnabled.get();
     }
@@ -220,22 +223,39 @@ public class BuildService {
         pb.environment().put("API_BASE", "http://localhost:8080");
 
         Process process = pb.start();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                log.info("  {}", line);
-                if (onLine != null) {
-                    onLine.accept(line);
+
+        // 输出读取放到独立线程：若在主线程先 readLine() 读完再 waitFor，
+        // 进程无输出挂起时读取会永久阻塞，超时逻辑永远无法生效。
+        Thread readerThread = new Thread(() -> {
+            int lineCount = 0;
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    // 限制日志行数，避免恶意/异常输出无限占用内存
+                    if (lineCount++ < MAX_LOG_LINES) {
+                        log.info("  {}", line);
+                        if (onLine != null) {
+                            onLine.accept(line);
+                        }
+                    }
                 }
+            } catch (IOException e) {
+                log.debug("命令输出读取结束: {}", e.getMessage());
             }
-        }
+        }, "build-output-reader");
+        readerThread.setDaemon(true);
+        readerThread.start();
 
         boolean finished = process.waitFor(buildTimeoutSeconds, TimeUnit.SECONDS);
         if (!finished) {
+            // 超时：先终止整个子进程树，再终止主进程，避免遗留子进程
+            process.descendants().forEach(ProcessHandle::destroyForcibly);
             process.destroyForcibly();
+            readerThread.interrupt();
             throw new RuntimeException("命令超时: " + String.join(" ", cmd));
         }
+        readerThread.join(TimeUnit.SECONDS.toMillis(5));
 
         int exitCode = process.exitValue();
         if (exitCode != 0) {

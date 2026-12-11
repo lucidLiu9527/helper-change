@@ -35,6 +35,16 @@ public class SiteSettingService {
         return siteSettingMapper.selectListByQuery(QueryWrapper.create().orderBy("id", true));
     }
 
+    /**
+     * 公开接口专用：只返回白名单内的站点展示配置。
+     * 防止未来新增敏感配置（如密钥、凭证）后自动暴露给未登录用户。
+     */
+    public List<SiteSetting> listPublic() {
+        return list().stream()
+                .filter(s -> DEFAULTS.containsKey(s.getSettingKey()))
+                .toList();
+    }
+
     public SiteSetting getByKey(String key) {
         return siteSettingMapper.selectOneByQuery(
                 QueryWrapper.create().where("setting_key = ?", key));

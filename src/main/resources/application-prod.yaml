@@ -1,4 +1,10 @@
 # 生产环境：必须通过环境变量注入凭据，勿使用默认值
+# 缺失任何必填项时启动直接失败（不提供兜底默认值）
+
+spring:
+  datasource:
+    # 生产环境禁止回退到开发默认数据库密码
+    password: ${DB_PASSWORD}
 
 helper:
   admin:
@@ -9,6 +15,9 @@ helper:
   jwt:
     secret: ${JWT_SECRET}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  ai:
+    # 生产环境必须注入独立强密钥，禁止回退到开发默认加密键
+    encryption-key: ${HELPER_AI_ENCRYPTION_KEY}
   cookie:
     secure: true
     same-site: Lax

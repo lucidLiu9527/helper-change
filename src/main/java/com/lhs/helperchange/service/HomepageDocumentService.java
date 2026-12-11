@@ -4,6 +4,7 @@ import com.lhs.helperchange.common.result.ResultCodeEnum;
 import com.lhs.helperchange.entity.HomepageDocument;
 import com.lhs.helperchange.exception.BusinessException;
 import com.lhs.helperchange.mapper.HomepageDocumentMapper;
+import com.lhs.helperchange.util.PathSafety;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,6 +50,18 @@ public class HomepageDocumentService {
     public HomepageDocument getBySlug(String slug) {
         HomepageDocument doc = homepageDocumentMapper.selectOneByQuery(
                 QueryWrapper.create().where("slug = ?", slug));
+        if (doc == null) {
+            throw new BusinessException(ResultCodeEnum.HOMEPAGE_DOC_NOT_FOUND);
+        }
+        return doc;
+    }
+
+    /** 公开接口专用：只允许读取已发布的文档，草稿一律视为不存在 */
+    public HomepageDocument getPublishedBySlug(String slug) {
+        HomepageDocument doc = homepageDocumentMapper.selectOneByQuery(
+                QueryWrapper.create()
+                        .where("slug = ?", slug)
+                        .and("status = ?", "PUBLISHED"));
         if (doc == null) {
             throw new BusinessException(ResultCodeEnum.HOMEPAGE_DOC_NOT_FOUND);
         }
@@ -115,10 +128,15 @@ public class HomepageDocumentService {
         return Paths.get(projectPath).toAbsolutePath().resolve("docs");
     }
 
+    /** 解析相对 docs/ 的路径并强制校验边界，防止读写越界文件 */
+    private Path safeResolveDocPath(String filePath) {
+        return PathSafety.safeResolve(resolveDocsDir(), filePath);
+    }
+
     private void writeToDisk(HomepageDocument doc) {
         if (doc.getFilePath() == null || doc.getContent() == null) return;
         try {
-            Path path = resolveDocsDir().resolve(doc.getFilePath());
+            Path path = safeResolveDocPath(doc.getFilePath());
             Files.createDirectories(path.getParent());
             Files.writeString(path, doc.getContent());
         } catch (IOException e) {
@@ -129,7 +147,7 @@ public class HomepageDocumentService {
     private void deleteFromDisk(HomepageDocument doc) {
         if (doc.getFilePath() == null) return;
         try {
-            Path path = resolveDocsDir().resolve(doc.getFilePath());
+            Path path = safeResolveDocPath(doc.getFilePath());
             Files.deleteIfExists(path);
         } catch (IOException e) {
             log.warn("删除首屏文档失败: {}", doc.getFilePath(), e);

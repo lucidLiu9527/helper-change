@@ -4,6 +4,7 @@ import com.lhs.helperchange.common.result.ResultCodeEnum;
 import com.lhs.helperchange.entity.HomepageFile;
 import com.lhs.helperchange.exception.BusinessException;
 import com.lhs.helperchange.mapper.HomepageFileMapper;
+import com.lhs.helperchange.util.PathSafety;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -100,9 +101,9 @@ public class HomepageFileService {
     }
 
     private Path resolveFilePath(String filePath) {
-        return Paths.get(projectPath).toAbsolutePath()
-                .resolve("docs")
-                .resolve(filePath);
+        Path docsDir = Paths.get(projectPath).toAbsolutePath().resolve("docs");
+        // 强制校验文件路径位于 docs/ 内，防止 via filePath 越界读写
+        return PathSafety.safeResolve(docsDir, filePath);
     }
 
     private void writeToFilesystem(HomepageFile file) {

@@ -18,7 +18,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      host: '0.0.0.0',
+      // 默认仅监听本机，避免开发服务器暴露到局域网（配合 Vite 开发服务器
+      // 类漏洞的缓解措施）。需要局域网调试时设置 VITE_DEV_HOST=0.0.0.0。
+      host: env.VITE_DEV_HOST || '127.0.0.1',
       port: 3000,
       proxy: {
         '/api': {

@@ -11,6 +11,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -67,16 +69,28 @@ public class HomepageController {
 
     // ==================== 首屏文档 ====================
 
-    @Operation(summary = "获取所有首屏文档")
+    @Operation(summary = "获取所有首屏文档（未登录仅返回已发布）")
     @GetMapping("/api/homepage/documents")
-    public Result<List<HomepageDocument>> listDocuments() {
-        return Result.ok(homepageDocumentService.list());
+    public Result<List<HomepageDocument>> listDocuments(Authentication authentication) {
+        return Result.ok(isAuthenticated(authentication)
+                ? homepageDocumentService.list()
+                : homepageDocumentService.listPublished());
     }
 
-    @Operation(summary = "根据slug获取首屏文档")
+    @Operation(summary = "根据slug获取首屏文档（未登录仅可读已发布）")
     @GetMapping("/api/homepage/documents/{slug}")
-    public Result<HomepageDocument> getDocumentBySlug(@Parameter(description = "文档标识") @PathVariable String slug) {
-        return Result.ok(homepageDocumentService.getBySlug(slug));
+    public Result<HomepageDocument> getDocumentBySlug(@Parameter(description = "文档标识") @PathVariable String slug,
+                                                      Authentication authentication) {
+        return Result.ok(isAuthenticated(authentication)
+                ? homepageDocumentService.getBySlug(slug)
+                : homepageDocumentService.getPublishedBySlug(slug));
+    }
+
+    /** 匿名访问时 Spring Security 设置的是 AnonymousAuthenticationToken，不算已登录 */
+    private boolean isAuthenticated(Authentication authentication) {
+        return authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
     }
 
     @Operation(summary = "新增首屏文档")
@@ -101,10 +115,10 @@ public class HomepageController {
 
     // ==================== 站点配置 ====================
 
-    @Operation(summary = "获取所有站点配置")
+    @Operation(summary = "获取站点公开配置（白名单字段）")
     @GetMapping("/api/settings")
     public Result<List<SiteSetting>> listSettings() {
-        return Result.ok(siteSettingService.list());
+        return Result.ok(siteSettingService.listPublic());
     }
 
     @Operation(summary = "批量更新站点配置")

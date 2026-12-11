@@ -25,7 +25,7 @@ services:
     environment:
       DB_URL: jdbc:mysql://mysql:3306/helper-change-open?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
       DB_USERNAME: root
-      DB_PASSWORD: ${DB_PASSWORD:-123456}
+      DB_PASSWORD: ${DB_PASSWORD:?请在 .env 中设置 DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?请在 .env 中设置 ADMIN_PASSWORD}

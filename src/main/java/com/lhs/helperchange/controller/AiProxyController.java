@@ -77,7 +77,9 @@ public class AiProxyController {
         HttpResponse<InputStream> upstream = HTTP_CLIENT.send(upstreamRequest, HttpResponse.BodyHandlers.ofInputStream());
 
         if (upstream.statusCode() >= 400) {
-            String errBody = new String(upstream.body().readAllBytes());
+            // 限制错误响应体大小，避免上游返回超大内容占满内存
+            byte[] errBytes = upstream.body().readNBytes(64 * 1024);
+            String errBody = new String(errBytes, java.nio.charset.StandardCharsets.UTF_8);
             log.warn("AI upstream error status={} host={}", upstream.statusCode(), URI.create(endpoint).getHost());
             response.setStatus(upstream.statusCode());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -144,6 +146,18 @@ public class AiProxyController {
             }
             if (!isHostAllowed(host)) {
                 throw new BusinessException(ResultCodeEnum.ILLEGAL_REQUEST.getCode(), "AI 端点不在允许列表中");
+            }
+            // SSRF 加固：白名单域名若解析到内网/环回/链路本地等地址一律拒绝
+            // （可防止自定义域名被指向内网服务；DNS rebinding 仍建议在网关层防护）
+            for (java.net.InetAddress address : java.net.InetAddress.getAllByName(host)) {
+                if (address.isAnyLocalAddress()
+                        || address.isLoopbackAddress()
+                        || address.isLinkLocalAddress()
+                        || address.isSiteLocalAddress()
+                        || address.isMulticastAddress()) {
+                    throw new BusinessException(ResultCodeEnum.ILLEGAL_REQUEST.getCode(),
+                            "AI 端点解析到受限地址");
+                }
             }
         } catch (BusinessException e) {
             throw e;
