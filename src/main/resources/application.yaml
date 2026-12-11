@@ -21,6 +21,8 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+  # 反向代理（nginx）后取真实客户端 IP，用于登录限流与审计
+  forward-headers-strategy: native
 
 springdoc:
   swagger-ui:

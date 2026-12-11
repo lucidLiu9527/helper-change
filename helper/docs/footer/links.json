@@ -22,5 +22,15 @@
         "link": "/footer/docs/quickStart"
       }
     ]
+  },
+  {
+    "text": "关于",
+    "code": "about",
+    "items": [
+      {
+        "text": "更新日志",
+        "link": "/footer/about/updateNote"
+      }
+    ]
   }
 ]

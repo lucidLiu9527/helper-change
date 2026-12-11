@@ -14,3 +14,10 @@ helper:
     same-site: Lax
   cors:
     allowed-origins: ${HELPER_CORS_ORIGINS}
+
+# 生产环境关闭接口文档，避免暴露全部端点信息
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
